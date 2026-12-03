@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore the eleven Maharashtra components of the Maratha Military Landscapes through an interactive map and sourced field notes.">
+<meta name="theme-color" content="#171d19"><title>Fort Atlas · Field Notes from Maharashtra</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script type="module" src="./src/app.js"></script></head>
+<body>
+<a class="skip" href="#atlas">Skip to the atlas</a>
+<header class="top"><a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="32" height="32">FORT ATLAS</a><span class="ed">FIELD EDITION / 01</span><a class="source" href="https://whc.unesco.org/en/list/1739/" target="_blank" rel="noopener noreferrer">Heritage record ↗</a></header>
+<main>
+<section class="hero" aria-labelledby="headline"><div class="intro"><p class="kicker"><span></span> MAHARASHTRA · INDIA</p><h1 id="headline">From ridge<br>to <i>sea.</i></h1><p>Eleven forts across the Sahyadri and the Konkan. Explore how location shaped the fortifications that survive today.</p></div><aside class="edition"><b>11</b><span>MAHARASHTRA COMPONENTS<br>OF THE UNESCO SERIAL PROPERTY</span><span class="ornament" aria-hidden="true">✦</span></aside></section>
+<section id="atlas" class="workspace" aria-label="Fort explorer">
+<div class="index"><div class="index-top"><span class="kicker">01 / THE INDEX</span><h2>Find a fort</h2><label for="query" class="sr">Search forts</label><input id="query" type="search" placeholder="Try “Raigad” or “लोहगड”" autocomplete="off"><div class="filter" aria-label="Terrain filter" role="group"><button type="button" data-terrain="all" aria-pressed="true">All</button><button type="button" data-terrain="ridge" aria-pressed="false">Hill</button><button type="button" data-terrain="coast" aria-pressed="false">Maritime</button></div></div><div id="count" class="count" aria-live="polite"></div><div id="entries" class="entries"></div></div>
+<div class="map-panel"><div class="panel-head"><span class="kicker">02 / POSITION</span><span>WGS 84</span></div><div class="map" id="map" aria-label="Regional fort coordinate plot"></div><div class="map-foot"><div><span class="legend ridge"></span> Hill <span class="legend coast"></span> Maritime</div><span>Schematic base · not for navigation</span></div></div>
+<article class="detail" id="detail" aria-label="Selected fort"></article>
+</section>
+<section class="chronicle" aria-labelledby="chronicle-heading"><div><p class="kicker">03 / HISTORICAL CONTEXT</p><h2 id="chronicle-heading">Three dates, one landscape.</h2></div><ol><li><b>1674</b><span>Shivaji Maharaj’s coronation</span></li><li><b>1818</b><span>End of Maratha rule in UNESCO’s historical synthesis</span></li><li><b>2025</b><span>Inscription on the World Heritage List</span></li></ol><p><a href="https://whc.unesco.org/en/list/1739/" target="_blank" rel="noopener noreferrer">Read the UNESCO synthesis ↗</a></p></section>
+</main>
+<footer><div><b>Fort Atlas</b><p>Independent educational atlas. Gingee, the twelfth entry, is in Tamil Nadu and outside this view.</p></div><button type="button" id="download">Download GeoJSON <span aria-hidden="true">↓</span></button></footer>
+<noscript><p>This atlas needs JavaScript to display its interactive catalog.</p></noscript>
+</body></html>
