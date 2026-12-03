@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {forts, fromDms, project, searchForts, collection, distanceKm, maps} from '../src/catalog.js';
+test('the Maharashtra subset has eleven distinct verified components',()=>{
+ assert.equal(forts.length,11);
+ assert.equal(new Set(forts.map(f=>f.id)).size,11);
+ assert.equal(searchForts('','ridge').length,7);
+ assert.equal(searchForts('','coast').length,4);
+ assert.ok(forts.every(f=>f.area>0&&f.lat>16&&f.lat<21&&f.lng>72&&f.lng<75));
+});
+test('English and Marathi names search, and terrain combines with search',()=>{
+ assert.equal(searchForts('  RAIGAD ')[0].id,'05');
+ assert.equal(searchForts('लोहगड')[0].id,'03');
+ assert.equal(searchForts('Raigad','coast').length,0);
+ assert.equal(searchForts('not a fort').length,0);
+});
+test('DMS conversion and relative marker directions agree with the catalog',()=>{
+ assert.equal(fromDms([19,30,0]),19.5);
+ const [x1,y1]=project(73,19),[x2,y2]=project(74,18);
+ assert.ok(x2>x1&&y2>y1);
+ assert.ok(forts.map(f=>project(f.lng,f.lat)).every(([x,y])=>x>0&&x<500&&y>0&&y<590));
+});
+test('export uses GeoJSON longitude-latitude and preserves metadata',()=>{
+ const a=collection();
+ assert.equal(a.type,'FeatureCollection');
+ assert.equal(a.features.length,11);
+ const f=a.features.find(d=>d.id==='1739-005');
+ assert.deepEqual(f.geometry,{type:'Point',coordinates:[fromDms([73,26,40]),fromDms([18,14,10])]});
+ assert.equal(f.properties.property_ha,340.77);
+ assert.equal(f.properties.source,maps);
+});
+test('straight-line comparison uses kilometers and is symmetric',()=>{
+ const [a,b]=forts;
+ assert.equal(distanceKm(a,a),0);
+ assert.equal(distanceKm(a,b),distanceKm(b,a));
+ assert.ok(Math.abs(distanceKm({lat:0,lng:0},{lat:0,lng:1})-111.2)<.1);
+ assert.ok(distanceKm(forts[4],forts[5])>24&&distanceKm(forts[4],forts[5])<26);
+});
