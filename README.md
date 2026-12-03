@@ -1,5 +1,7 @@
 # Fort Atlas
 
+**[Open the live demo on Vercel ↗](https://fort-atlas.vercel.app/)**
+
 An independent field guide to the eleven Maharashtra components of the **Maratha Military Landscapes of India** World Heritage property. The atlas explores the difference between hill and maritime settings without pretending to be a hiking or navigation tool.
 
 ![Fort Atlas mark](assets/mark.svg)
