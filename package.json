@@ -1,0 +1,1 @@
+{"name":"fort-atlas","version":"1.0.0","type":"module","private":true,"scripts":{"start":"python3 -m http.server 8044","test":"node --test"},"engines":{"node":">=20"}}
