@@ -20,6 +20,10 @@ npm test        # Node 20+; no dependency installation
 
 No keys, database, build step or tile provider. To deploy, serve this repository's root on a static host. All asset references are relative, so the same tree works at a domain root or a repository subpath.
 
+## Interpret a comparison
+
+Use the component name and UNESCO source links to confirm which fort is selected. The property area describes the inscribed component in hectares, not the surrounding buffer zone or the full historic settlement. For scale, one hectare is 10,000 square metres. The point dataset contains geographic reference locations; it does not contain legal boundaries, access routes or terrain elevation. Use the exported GeoJSON for cataloguing or point visualization, not for determining whether a location is inside a protected site. Straight-line separation is useful for comparison but cannot be converted directly into driving or walking time.
+
 ## How it works
 
 - `src/catalog.js` contains the curated entries, DMS conversion, geographic projection, geodesic distance estimate and GeoJSON export.
