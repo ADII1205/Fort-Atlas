@@ -36,3 +36,10 @@ test('straight-line comparison uses kilometers and is symmetric',()=>{
  assert.ok(Math.abs(distanceKm({lat:0,lng:0},{lat:0,lng:1})-111.2)<.1);
  assert.ok(distanceKm(forts[4],forts[5])>24&&distanceKm(forts[4],forts[5])<26);
 });
+
+test('DMS conversion preserves western and southern signs',()=>{
+ assert.equal(fromDms([-19,30,0]),-19.5);
+ assert.equal(fromDms([-0,30,0]),-0.5);
+ assert.throws(()=>fromDms([19,60,0]),RangeError);
+ assert.throws(()=>fromDms([19,0,NaN]),RangeError);
+});
