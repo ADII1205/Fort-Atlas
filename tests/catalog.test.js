@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {forts, fromDms, project, searchForts, collection, distanceKm, maps} from '../src/catalog.js';
+import {selectionHash,selectionFromHash,forts, fromDms, project, searchForts, collection, distanceKm, maps} from '../src/catalog.js';
 test('the Maharashtra subset has eleven distinct verified components',()=>{
  assert.equal(forts.length,11);
  assert.equal(new Set(forts.map(f=>f.id)).size,11);
@@ -48,4 +48,12 @@ test('filtered GeoJSON preserves the original feature IDs and catalog',()=>{
  const selected=collection(searchForts('maritime','coast'));
  assert.deepEqual(selected.features.map(f=>f.id),['1739-004','1739-008','1739-010','1739-011']);
  assert.equal(collection().features.length,11);
+});
+
+test('comparison links restore a pin and keep old single-fort links usable',()=>{
+ const [a,b]=forts;
+ assert.deepEqual(selectionFromHash(selectionHash(a,b)),{selected:a,pinned:b});
+ assert.deepEqual(selectionFromHash('#fort=01'),{selected:a,pinned:null});
+ assert.deepEqual(selectionFromHash('#fort=bad&pin=12'),{selected:forts[4],pinned:null});
+ assert.equal(selectionHash(a,null),'#fort=01');
 });

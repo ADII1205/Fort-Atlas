@@ -1,10 +1,13 @@
-import { forts, maps, listing, gallery, evaluation, project, searchForts, collection, distanceKm } from './catalog.js';
+import { selectionHash, selectionFromHash, forts, maps, listing, gallery, evaluation, project, searchForts, collection, distanceKm } from './catalog.js';
 
 const $=s=>document.querySelector(s);
 const e = n => document.createElement(n);
 const ns='http://www.w3.org/2000/svg';
-const readSelected=()=>forts.find(f=>f.id===new URLSearchParams(location.hash.slice(1)).get('fort'))||forts[4];
-let selected=readSelected(), terrain='all', pinned=null;
+let {selected,pinned}=selectionFromHash(location.hash);
+let terrain='all';
+function syncLink(){
+  history.replaceState(null,'',selectionHash(selected,pinned));
+}
 const query=$('#query'), entries=$('#entries'), map=$('#map'), detail=$('#detail');
 const number=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2});
 const svgEl=(n,attrs={})=>{const node=document.createElementNS(ns,n);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node;};
@@ -13,7 +16,7 @@ function addText(svg,x,y,value,attrs={}) {
 }
 function select(f, where) {
   selected=f;
-  history.replaceState(null,'',`#fort=${f.id}`);
+  syncLink();
   render();
   document.getElementById(`${where}-${f.id}`)?.focus({preventScroll:true});
 }
@@ -86,8 +89,8 @@ function renderDetail() {
     <button class="compare" type="button" id="compare">${same?'Remove comparison pin':pinned?'Replace comparison pin':'Pin for comparison'} <span aria-hidden="true">${same?'−':'+'}</span></button>
     ${pinned? `<div class="comparison"><p><b>${pinned.name}</b> pinned</p>${same?'<p>Choose another fort to compare.</p>':`<p>${number.format(Math.round(distanceKm(f,pinned)))} km in a straight line · ${number.format(Math.abs(f.area-pinned.area))} ha difference</p><button id="clear" type="button">Clear pin</button>`}</div>`:''}
     <footer class="refs"><a href="${maps}" target="_blank" rel="noopener noreferrer">Coordinates &amp; area ↗</a><a href="${f.id==='02'?evaluation:['05','06','09','10','11'].includes(f.id)?gallery:listing}" target="_blank" rel="noopener noreferrer">Heritage context ↗</a></footer></div>`;
-  $('#compare').addEventListener('click',()=>{pinned=same?null:f;render();$('#compare').focus()});
-  $('#clear')?.addEventListener('click',()=>{pinned=null;render();$('#compare').focus()});
+  $('#compare').addEventListener('click',()=>{pinned=same?null:f;syncLink();render();$('#compare').focus()});
+  $('#clear')?.addEventListener('click',()=>{pinned=null;syncLink();render();$('#compare').focus()});
 }
 function render() {
   const visible=searchForts(query.value,terrain);
@@ -101,7 +104,7 @@ for(const b of document.querySelectorAll('[data-terrain]')) b.addEventListener('
   for(const other of document.querySelectorAll('[data-terrain]')) other.setAttribute('aria-pressed',String(b===other));
   render();
 });
-window.addEventListener('hashchange',()=>{selected=readSelected();render()});
+window.addEventListener('hashchange',()=>{({selected,pinned}=selectionFromHash(location.hash));render()});
 function download(entries,filename){
   const href=URL.createObjectURL(new Blob([JSON.stringify(collection(entries),null,2)+'\n'],{type:'application/geo+json'}));
   const a=e('a');a.href=href;a.download=filename;a.click();

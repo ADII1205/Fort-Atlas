@@ -46,3 +46,14 @@ export function distanceKm(a,b) {
   const h=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
   return 6371.0088*2*Math.asin(Math.sqrt(Math.min(1, h)));
 }
+
+export function selectionFromHash(hash) {
+  const params=new URLSearchParams(hash.replace(/^#/,''));
+  const find=key=>forts.find(f=>f.id===params.get(key));
+  return {selected:find('fort') || forts[4],pinned:find('pin') || null};
+}
+export function selectionHash(selected,pinned) {
+  const params=new URLSearchParams({fort:selected.id});
+  if(pinned) params.set('pin',pinned.id);
+  return '#'+params;
+}
