@@ -36,3 +36,10 @@ test('straight-line comparison uses kilometers and is symmetric',()=>{
  assert.ok(Math.abs(distanceKm({lat:0,lng:0},{lat:0,lng:1})-111.2)<.1);
  assert.ok(distanceKm(forts[4],forts[5])>24&&distanceKm(forts[4],forts[5])<26);
 });
+
+test('multiword searches combine names and terrain in either language',()=>{
+ assert.deepEqual(searchForts('  fort   RAIGAD ').map(f=>f.id),['05']);
+ assert.deepEqual(searchForts('लोहगड hill').map(f=>f.id),['03']);
+ assert.deepEqual(searchForts('maritime raigad'),[]);
+ assert.equal(searchForts('  ','coast').length,4);
+});
