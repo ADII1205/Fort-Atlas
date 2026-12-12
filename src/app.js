@@ -91,6 +91,8 @@ function renderDetail() {
 }
 function render() {
   const visible=searchForts(query.value,terrain);
+  $('#matches').hidden=visible.length===0 || visible.length===forts.length;
+  $('#matches').textContent='Download '+visible.length+' as GeoJSON';
   renderList(visible);renderMap(visible);renderDetail();
 }
 query.addEventListener('input',render);
@@ -100,9 +102,11 @@ for(const b of document.querySelectorAll('[data-terrain]')) b.addEventListener('
   render();
 });
 window.addEventListener('hashchange',()=>{selected=readSelected();render()});
-$('#download').addEventListener('click',()=>{
-  const href=URL.createObjectURL(new Blob([JSON.stringify(collection(),null,2)+'\n'],{type:'application/geo+json'}));
-  const a=e('a');a.href=href;a.download='fort-atlas-maharashtra.geojson';a.click();
+function download(entries,filename){
+  const href=URL.createObjectURL(new Blob([JSON.stringify(collection(entries),null,2)+'\n'],{type:'application/geo+json'}));
+  const a=e('a');a.href=href;a.download=filename;a.click();
   setTimeout(()=>URL.revokeObjectURL(href),1000);
-});
+}
+$('#download').addEventListener('click',()=>download(forts,'fort-atlas-maharashtra.geojson'));
+$('#matches').addEventListener('click',()=>download(searchForts(query.value,terrain),'fort-atlas-selection.geojson'));
 render();
