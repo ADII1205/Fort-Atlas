@@ -19,7 +19,11 @@ const rows = [
 [11, 'Sindhudurg', 'सिंधुदुर्ग', 'coast', [16,2,33], [73,27,35], 19.11, 'The southernmost Maharashtra entry. UNESCO’s gallery credits the Maratha king with envisioning and building the fort.'],
 ];
 export const gallery = 'https://whc.unesco.org/en/list/1739/gallery/';
-export function fromDms([d,m,s]) {return d+m/60+s/3600;}
+export function fromDms([d,m,s]) {
+  if(![d,m,s].every(Number.isFinite)||m<0||m>=60||s<0||s>=60) throw new RangeError('Invalid degrees, minutes or seconds.');
+  const magnitude=Math.abs(d)+m/60+s/3600;
+  return d<0||Object.is(d,-0)?-magnitude:magnitude;
+}
 export const forts = rows.map(([id,name,marathi,terrain,lat,lng,area,story]) => Object.freeze({
   id:String(id).padStart(2,'0'), name, marathi, terrain, type:forms[terrain], lat:fromDms(lat), lng:fromDms(lng), area, story,
 }));

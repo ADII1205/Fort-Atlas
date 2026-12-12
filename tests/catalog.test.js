@@ -68,3 +68,10 @@ test('rank only matching forts by distance without reordering the atlas',()=>{
  assert.equal(forts[0].id,'01');
  assert.equal(byDistance(searchForts('','coast'),pin).length,4);
 });
+
+test('DMS conversion preserves western and southern signs',()=>{
+ assert.equal(fromDms([-19,30,0]),-19.5);
+ assert.equal(fromDms([-0,30,0]),-0.5);
+ assert.throws(()=>fromDms([19,60,0]),RangeError);
+ assert.throws(()=>fromDms([19,0,NaN]),RangeError);
+});
