@@ -1,4 +1,4 @@
-import { selectionHash, selectionFromHash, forts, maps, listing, gallery, evaluation, project, searchForts, collection, distanceKm } from './catalog.js';
+import { byDistance, selectionHash, selectionFromHash, forts, maps, listing, gallery, evaluation, project, searchForts, collection, distanceKm } from './catalog.js';
 
 const $=s=>document.querySelector(s);
 const e = n => document.createElement(n);
@@ -24,10 +24,17 @@ function renderList(visible) {
   entries.replaceChildren();
   $('#count').textContent=`${visible.length} OF ${forts.length} COMPONENTS`;
   if(!visible.length){const p=e('p');p.className='empty';p.textContent='No matching forts. Try another name or terrain.';entries.append(p);return}
-  for(const f of visible){
+  if(pinned) $('#count').textContent+=' · STRAIGHT-LINE KM FROM '+pinned.name.toUpperCase();
+  for(const f of pinned ? byDistance(visible,pinned) : visible){
     const b=e('button');
     b.type='button';b.className='entry';b.id='list-'+f.id;b.setAttribute('aria-pressed',String(f===selected));
     b.innerHTML=`<span class="ordinal">${f.id}</span><span><b>${f.name}</b><small lang="mr">${f.marathi}</small></span><span class="legend ${f.terrain}" aria-label="${f.type}"></span>`;
+    if(pinned){
+      const hint=e('small');
+      hint.textContent=f===pinned?'Pinned':number.format(distanceKm(f,pinned))+' km';
+      hint.style.display='block';
+      b.children[1].append(hint);
+    }
     b.addEventListener('click',()=>select(f,'list'));entries.append(b);
   }
 }

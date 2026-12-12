@@ -57,3 +57,7 @@ export function selectionHash(selected,pinned) {
   if(pinned) params.set('pin',pinned.id);
   return '#'+params;
 }
+
+export function byDistance(entries,pin) {
+ return [...entries].sort((a,b)=>distanceKm(a,pin)-distanceKm(b,pin) || a.id.localeCompare(b.id));
+}

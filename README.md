@@ -9,6 +9,7 @@ An independent field guide to the eleven Maharashtra components of the **Maratha
 1. Search an English or Marathi fort name, or filter by terrain.
 2. Select a fort in the index or on the coordinate plot. Copy the resulting deep link to share that entry.
 3. Pin one fort, select another, and compare straight-line separation and inscribed property area.
+   While a fort is pinned, the index orders matches by straight-line distance from the pin. Clear the pin to restore catalog order.
 4. Copy the address bar link to share the selected fort and any comparison pin. Search terms stay local.
 5. Download all eleven points as GeoJSON, or use the numbered download button to save just the matching forts after filtering.
 
