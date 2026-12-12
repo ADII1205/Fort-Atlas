@@ -28,9 +28,12 @@ export const forts = rows.map(([id,name,marathi,terrain,lat,lng,area,story]) => 
   id:String(id).padStart(2,'0'), name, marathi, terrain, type:forms[terrain], lat:fromDms(lat), lng:fromDms(lng), area, story,
 }));
 export function searchForts(query = '', terrain = 'all') {
-  const term=query.trim().normalize('NFC').toLowerCase();
-  return forts.filter(f=>(terrain==='all'||terrain===f.terrain)&&
-    `${f.name} ${f.marathi} ${f.type}`.normalize('NFC').toLowerCase().includes(term));
+  const terms=query.trim().normalize('NFC').toLowerCase().split(/\s+/);
+  return forts.filter(f=>{
+    if(terrain!=='all' && terrain!==f.terrain) return false;
+    const text=[f.name,f.marathi,f.type].join(' ').normalize('NFC').toLowerCase();
+    return terms.every(term=>text.includes(term));
+  });
 }
 export const bounds = Object.freeze({w:72.35,e:74.55,n:21.25,s:15.55});
 export function project(lng,lat,width=500,height=590) {
@@ -46,4 +49,19 @@ export function distanceKm(a,b) {
   const rad=Math.PI/180, dLat=(b.lat-a.lat)*rad, dLng=(b.lng-a.lng)*rad;
   const h=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
   return 6371.0088*2*Math.asin(Math.sqrt(Math.min(1, h)));
+}
+
+export function selectionFromHash(hash) {
+  const params=new URLSearchParams(hash.replace(/^#/,''));
+  const find=key=>forts.find(f=>f.id===params.get(key));
+  return {selected:find('fort') || forts[4],pinned:find('pin') || null};
+}
+export function selectionHash(selected,pinned) {
+  const params=new URLSearchParams({fort:selected.id});
+  if(pinned) params.set('pin',pinned.id);
+  return '#'+params;
+}
+
+export function byDistance(entries,pin) {
+ return [...entries].sort((a,b)=>distanceKm(a,pin)-distanceKm(b,pin) || a.id.localeCompare(b.id));
 }

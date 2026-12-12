@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {forts, fromDms, project, searchForts, collection, distanceKm, maps} from '../src/catalog.js';
+import {byDistance,selectionHash,selectionFromHash,forts, fromDms, project, searchForts, collection, distanceKm, maps} from '../src/catalog.js';
 test('the Maharashtra subset has eleven distinct verified components',()=>{
  assert.equal(forts.length,11);
  assert.equal(new Set(forts.map(f=>f.id)).size,11);
@@ -35,6 +35,38 @@ test('straight-line comparison uses kilometers and is symmetric',()=>{
  assert.equal(distanceKm(a,b),distanceKm(b,a));
  assert.ok(Math.abs(distanceKm({lat:0,lng:0},{lat:0,lng:1})-111.2)<.1);
  assert.ok(distanceKm(forts[4],forts[5])>24&&distanceKm(forts[4],forts[5])<26);
+});
+
+test('multiword searches combine names and terrain in either language',()=>{
+ assert.deepEqual(searchForts('  fort   RAIGAD ').map(f=>f.id),['05']);
+ assert.deepEqual(searchForts('लोहगड hill').map(f=>f.id),['03']);
+ assert.deepEqual(searchForts('maritime raigad'),[]);
+ assert.equal(searchForts('  ','coast').length,4);
+});
+
+test('filtered GeoJSON preserves the original feature IDs and catalog',()=>{
+ const selected=collection(searchForts('maritime','coast'));
+ assert.deepEqual(selected.features.map(f=>f.id),['1739-004','1739-008','1739-010','1739-011']);
+ assert.equal(collection().features.length,11);
+});
+
+test('comparison links restore a pin and keep old single-fort links usable',()=>{
+ const [a,b]=forts;
+ assert.deepEqual(selectionFromHash(selectionHash(a,b)),{selected:a,pinned:b});
+ assert.deepEqual(selectionFromHash('#fort=01'),{selected:a,pinned:null});
+ assert.deepEqual(selectionFromHash('#fort=bad&pin=12'),{selected:forts[4],pinned:null});
+ assert.equal(selectionHash(a,null),'#fort=01');
+});
+
+test('rank only matching forts by distance without reordering the atlas',()=>{
+ const pin=forts[4];
+ const ranked=byDistance(forts,pin);
+ assert.equal(ranked[0],pin);
+ for(let i=1;i<ranked.length;i++){
+  assert.ok(distanceKm(pin,ranked[i-1])<=distanceKm(pin,ranked[i]));
+ }
+ assert.equal(forts[0].id,'01');
+ assert.equal(byDistance(searchForts('','coast'),pin).length,4);
 });
 
 test('DMS conversion preserves western and southern signs',()=>{
