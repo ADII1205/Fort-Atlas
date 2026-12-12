@@ -43,3 +43,9 @@ test('multiword searches combine names and terrain in either language',()=>{
  assert.deepEqual(searchForts('maritime raigad'),[]);
  assert.equal(searchForts('  ','coast').length,4);
 });
+
+test('filtered GeoJSON preserves the original feature IDs and catalog',()=>{
+ const selected=collection(searchForts('maritime','coast'));
+ assert.deepEqual(selected.features.map(f=>f.id),['1739-004','1739-008','1739-010','1739-011']);
+ assert.equal(collection().features.length,11);
+});
