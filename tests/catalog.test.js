@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selectionHash,selectionFromHash,forts, fromDms, project, searchForts, collection, distanceKm, maps} from '../src/catalog.js';
+import {byDistance,selectionHash,selectionFromHash,forts, fromDms, project, searchForts, collection, distanceKm, maps} from '../src/catalog.js';
 test('the Maharashtra subset has eleven distinct verified components',()=>{
  assert.equal(forts.length,11);
  assert.equal(new Set(forts.map(f=>f.id)).size,11);
@@ -56,4 +56,15 @@ test('comparison links restore a pin and keep old single-fort links usable',()=>
  assert.deepEqual(selectionFromHash('#fort=01'),{selected:a,pinned:null});
  assert.deepEqual(selectionFromHash('#fort=bad&pin=12'),{selected:forts[4],pinned:null});
  assert.equal(selectionHash(a,null),'#fort=01');
+});
+
+test('rank only matching forts by distance without reordering the atlas',()=>{
+ const pin=forts[4];
+ const ranked=byDistance(forts,pin);
+ assert.equal(ranked[0],pin);
+ for(let i=1;i<ranked.length;i++){
+  assert.ok(distanceKm(pin,ranked[i-1])<=distanceKm(pin,ranked[i]));
+ }
+ assert.equal(forts[0].id,'01');
+ assert.equal(byDistance(searchForts('','coast'),pin).length,4);
 });
